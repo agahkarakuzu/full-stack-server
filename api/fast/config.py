@@ -55,8 +55,8 @@ class CommonSettings(BaseSettings):
     publish_license: str = Field(default="CC BY 4.0", description="Publishing license")
 
     # Secrets (from environment variables)
-    auth_key: str = Field(..., description="Path to htpasswd authentication file")
-    gh_bot: str = Field(..., description="GitHub bot token")
+    auth_key: str | None = Field(None, description="Path to htpasswd authentication file")
+    gh_bot: str | None = Field(None, description="GitHub bot token")
     oai_token: str | None = Field(None, description="OpenAI API token")
     groq_api_key: str | None = Field(None, description="Groq API key for chat")
 
@@ -114,10 +114,10 @@ class PreprintSettings(CommonSettings):
     binder_domain: str = Field(default="conp.cloud", description="Binder domain for production")
 
     # Zenodo (production only)
-    zenodo_api: str = Field(..., description="Zenodo API token")
+    zenodo_api: str | None = Field(None, description="Zenodo API token")
 
     # Production-specific
-    jb_interface_override: bool = Field(default=False, description="Override Jupyter Book interface")
+    jb_interface_override: str | None = Field(None, description="Override Jupyter Book interface")
 
     # Docker registry
     docker_private_registry_url: str | None = Field(None, description="Docker private registry URL")

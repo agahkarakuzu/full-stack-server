@@ -14,7 +14,6 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import PreviewSettings, PreprintSettings, CommonSettings
 from .middleware.error_handling import (
@@ -151,7 +150,17 @@ def create_app(server_type: Literal["preview", "preprint"] = "preview") -> FastA
 
 # Create application instances for WSGI/ASGI deployment
 preview_app = create_app("preview")
-preprint_app = create_app("preprint")
+
+# Lazy load preprint app to avoid loading it during preview server import
+def _get_preprint_app():
+    global preprint_app
+    if 'preprint_app' not in globals():
+        preprint_app = create_app("preprint")
+    return preprint_app
 
 # Default app (can be selected via SERVER_TYPE env var)
-app = preview_app if os.getenv("SERVER_TYPE", "preview").lower() == "preview" else preprint_app
+if os.getenv("SERVER_TYPE", "preview").lower() == "preprint":
+    preprint_app = _get_preprint_app()
+    app = preprint_app
+else:
+    app = preview_app
