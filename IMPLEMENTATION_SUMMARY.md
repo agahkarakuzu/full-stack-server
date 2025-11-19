@@ -15,13 +15,13 @@ Complete implementation of Phases 1-4 of the Flask → FastAPI migration, plus f
 ### ✅ Phase 1: Core Infrastructure
 
 **Files Created:**
-- `api/fastapi/__init__.py` - Package initialization
-- `api/fastapi/config.py` - Pydantic Settings (replaces YAML loading)
-- `api/fastapi/dependencies/auth.py` - HTTP Basic Auth with htpasswd
-- `api/fastapi/dependencies/config.py` - Settings dependency injection
-- `api/fastapi/middleware/error_handling.py` - Global exception handlers
-- `api/fastapi/middleware/logging_middleware.py` - Request logging
-- `api/fastapi/main.py` - Application factory (creates preview/preprint apps)
+- `api/fast/__init__.py` - Package initialization
+- `api/fast/config.py` - Pydantic Settings (replaces YAML loading)
+- `api/fast/dependencies/auth.py` - HTTP Basic Auth with htpasswd
+- `api/fast/dependencies/config.py` - Settings dependency injection
+- `api/fast/middleware/error_handling.py` - Global exception handlers
+- `api/fast/middleware/logging_middleware.py` - Request logging
+- `api/fast/main.py` - Application factory (creates preview/preprint apps)
 
 **Key Features:**
 - Type-safe configuration with Pydantic Settings
@@ -34,8 +34,8 @@ Complete implementation of Phases 1-4 of the Flask → FastAPI migration, plus f
 ### ✅ Phase 2: Schema Migration
 
 **Files Created:**
-- `api/fastapi/models/__init__.py` - Package exports
-- `api/fastapi/models/schemas.py` - All 13 Pydantic schemas
+- `api/fast/models/__init__.py` - Package exports
+- `api/fast/models/schemas.py` - All 13 Pydantic schemas
 
 **Schemas Migrated:**
 1. StatusSchema
@@ -64,11 +64,11 @@ Complete implementation of Phases 1-4 of the Flask → FastAPI migration, plus f
 ### ✅ Phase 3: Endpoint Migration
 
 **Files Created:**
-- `api/fastapi/routers/__init__.py` - Router package
-- `api/fastapi/routers/common.py` - Shared endpoints (6 routes)
-- `api/fastapi/routers/ui.py` - Template-based UI (3 routes)
-- `api/fastapi/routers/preview.py` - Preview server (9 routes)
-- `api/fastapi/routers/preprint.py` - Preprint server (20+ routes)
+- `api/fast/routers/__init__.py` - Router package
+- `api/fast/routers/common.py` - Shared endpoints (6 routes)
+- `api/fast/routers/ui.py` - Template-based UI (2 routes - /api/process commented out)
+- `api/fast/routers/preview.py` - Preview server (9 routes)
+- `api/fast/routers/preprint.py` - Preprint server (20+ routes)
 
 **Total Endpoints Migrated:** 38+
 
@@ -170,7 +170,7 @@ from neurolibre_celery_tasks import preview_build_book_task
 
 ```
 api/
-├── fastapi/                           # NEW
+├── fast/                              # NEW (renamed from fastapi/ to avoid import conflict)
 │   ├── __init__.py
 │   ├── main.py
 │   ├── config.py
@@ -354,12 +354,28 @@ After deployment, track:
 
 ---
 
-## 🐛 Known Issues
+## 🐛 Known Issues & Fixes Applied
 
-1. **Import paths**: Some modules may need PYTHONPATH adjustment
-2. **Celery tasks**: Currently using original file, needs gradual migration
-3. **Tests**: Need to be created
-4. **Documentation**: User-facing docs need updating
+1. ~~**Import conflict**: Directory named `fastapi/` conflicted with FastAPI package~~ ✅ **FIXED**
+   - Renamed to `api/fast/` to avoid import conflict
+   - Updated imports in asgi_preview.py and asgi_preprint.py
+
+2. ~~**Werkzeug import**: Unnecessary Flask middleware import~~ ✅ **FIXED**
+   - Removed werkzeug import from main.py
+
+3. ~~**Config validation errors**: Required fields missing from YAML~~ ✅ **FIXED**
+   - Made auth_key, gh_bot, and zenodo_api optional
+   - Changed jb_interface_override from bool to str|None
+
+4. ~~**Preprint app loading**: Caused errors during preview import~~ ✅ **FIXED**
+   - Implemented lazy loading for preprint app
+
+5. ~~**Missing function**: validate_repository_structure not implemented~~ ✅ **FIXED**
+   - Commented out /api/process endpoint until function is available
+
+6. **Celery tasks**: Currently using original file, needs gradual migration
+7. **Tests**: Need to be created
+8. **Documentation**: User-facing docs need updating
 
 ---
 

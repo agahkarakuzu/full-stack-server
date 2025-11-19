@@ -8,7 +8,7 @@ This document describes the FastAPI migration for the NeuroLibre API and the mod
 
 ```
 api/
-├── fastapi/                      # FastAPI application
+├── fast/                         # FastAPI application (renamed from fastapi/ to avoid import conflict)
 │   ├── __init__.py
 │   ├── main.py                   # Application factory
 │   ├── config.py                 # Pydantic settings
